@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>House Price Estimator</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 500px; margin: 40px auto; padding: 20px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        label { font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 4px; }
+        input { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        button { width: 100%; padding: 12px; background: #2563eb; color: white; border: none; border-radius: 6px; font-size: 1rem; margin-top: 20px; cursor: pointer; }
+        #result { margin-top: 20px; font-size: 1.4rem; font-weight: bold; text-align: center; color: #059669; }
+    </style>
+</head>
+<body>
+    <h2>🏡 AI House Price Estimator</h2>
+    <div class="grid">
+        <div><label>Median Income ($10k)</label><input type="number" step="0.1" id="med_inc" value="8.3"></div>
+        <div><label>House Age (Years)</label><input type="number" id="house_age" value="41"></div>
+        <div><label>Avg Rooms</label><input type="number" step="0.1" id="ave_rooms" value="6.9"></div>
+        <div><label>Avg Bedrooms</label><input type="number" step="0.1" id="ave_bedrms" value="1.0"></div>
+        <div><label>Population</label><input type="number" id="population" value="322"></div>
+        <div><label>Avg Occupancy</label><input type="number" step="0.1" id="ave_occup" value="2.5"></div>
+        <div><label>Latitude</label><input type="number" step="0.01" id="latitude" value="37.88"></div>
+        <div><label>Longitude</label><input type="number" step="0.01" id="longitude" value="-122.23"></div>
+    </div>
+    <button onclick="estimatePrice()">Estimate Value</button>
+    <div id="result"></div>
+
+    <script>
+        async function estimatePrice() {
+            const payload = {
+                med_inc: parseFloat(document.getElementById("med_inc").value),
+                house_age: parseFloat(document.getElementById("house_age").value),
+                ave_rooms: parseFloat(document.getElementById("ave_rooms").value),
+                ave_bedrms: parseFloat(document.getElementById("ave_bedrms").value),
+                population: parseFloat(document.getElementById("population").value),
+                ave_occup: parseFloat(document.getElementById("ave_occup").value),
+                latitude: parseFloat(document.getElementById("latitude").value),
+                longitude: parseFloat(document.getElementById("longitude").value)
+            };
+            const res = await fetch("/predict", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            document.getElementById("result").innerText = res.ok
+                ? "Estimated Value: $" + data.estimated_price.toLocaleString()
+                : "Error: Check input ranges";
+        }
+    </script>
+</body>
+</html>
